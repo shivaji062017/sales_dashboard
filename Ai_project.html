@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Travel Planner - Phase 1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding-top: 20px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .trips-list {
+            margin-top: 20px;
+        }
+
+        .trip-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .trip-item h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .trip-item p {
+            color: #666;
+            font-size: 0.9em;
+            margin: 3px 0;
+        }
+
+        .trip-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 0.85em;
+            width: auto;
+            border-radius: 5px;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        .btn-edit {
+            background: #28a745;
+        }
+
+        .btn-edit:hover {
+            background: #218838;
+        }
+
+        .btn-delete {
+            background: #dc3545;
+        }
+
+        .btn-delete:hover {
+            background: #c82333;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-box h3 {
+            color: #667eea;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-box p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            padding: 20px;
+            opacity: 0.8;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>✈️ AI Travel Planner</h1>
+            <p>Plan your perfect trip with ease</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-box">
+                <h3 id="tripCount">0</h3>
+                <p>Total Trips</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="destinationCount">0</h3>
+                <p>Destinations</p>
+            </div>
+            <div class="stat-box">
+                <h3 id="daysCount">0</h3>
+                <p>Total Days</p>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Add Trip Form -->
+            <div class="card">
+                <h2>📍 Plan a New Trip</h2>
+                <div id="message"></div>
+
+                <form id="tripForm">
+                    <div class="form-group">
+                        <label for="destination">Destination *</label>
+                        <input type="text" id="destination" placeholder="e.g., Paris, Tokyo, Dubai" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date *</label>
+                        <input type="date" id="startDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date *</label>
+                        <input type="date" id="endDate" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="budget">Budget ($) *</label>
+                        <input type="number" id="budget" placeholder="e.g., 5000" min="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="activities">Activities</label>
+                        <textarea id="activities" placeholder="e.g., Sightseeing, Hiking, Beach time"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="travelType">Travel Type</label>
+                        <select id="travelType">
+                            <option value="">Select type...</option>
+                            <option value="Adventure">Adventure</option>
+                            <option value="Relaxation">Relaxation</option>
+                            <option value="Cultural">Cultural</option>
+                            <option value="Business">Business</option>
+                            <option value="Family">Family</option>
+                        </select>
+                    </div>
+
+                    <button type="submit">Add Trip</button>
+                </form>
+            </div>
+
+            <!-- Trips List -->
+            <div class="card">
+                <h2>📋 My Trips</h2>
+                <div class="trips-list" id="tripsList">
+                    <p style="color: #999; text-align: center;">No trips yet. Create your first trip!</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Shivaji traveling plan - Created with ❤️</p>
+        </footer>
+    </div>
+
+    <script>
+        // Local storage key
+        const TRIPS_KEY = 'travelPlannerTrips';
+
+        // Initialize app
+        function init() {
+            loadTrips();
+            attachFormListener();
+        }
+
+        // Load trips from local storage
+        function loadTrips() {
+            const trips = getTripsFromStorage();
+            displayTrips(trips);
+            updateStats(trips);
+        }
+
+        // Get trips from local storage
+        function getTripsFromStorage() {
+            const data = localStorage.getItem(TRIPS_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        // Save trips to local storage
+        function saveTripsToStorage(trips) {
+            localStorage.setItem(TRIPS_KEY, JSON.stringify(trips));
+        }
+
+        // Attach form submit listener
+        function attachFormListener() {
+            document.getElementById('tripForm').addEventListener('submit', handleFormSubmit);
+        }
+
+        // Handle form submission
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const destination = document.getElementById('destination').value.trim();
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            const budget = document.getElementById('budget').value;
+            const activities = document.getElementById('activities').value.trim();
+            const travelType = document.getElementById('travelType').value;
+
+            // Validation
+            if (!destination || !startDate || !endDate || !budget) {
+                showMessage('Please fill in all required fields!', 'error');
+                return;
+            }
+
+            if (new Date(startDate) >= new Date(endDate)) {
+                showMessage('End date must be after start date!', 'error');
+                return;
+            }
+
+            // Create trip object
+            const trip = {
+                id: Date.now(),
+                destination,
+                startDate,
+                endDate,
+                budget,
+                activities,
+                travelType,
+                createdAt: new Date().toLocaleDateString()
+            };
+
+            // Add trip to storage
+            const trips = getTripsFromStorage();
+            trips.push(trip);
+            saveTripsToStorage(trips);
+
+            showMessage('Trip added successfully! ✈️', 'success');
+            document.getElementById('tripForm').reset();
+            loadTrips();
+        }
+
+        // Display trips
+        function displayTrips(trips) {
+            const tripsList = document.getElementById('tripsList');
+
+            if (trips.length === 0) {
+                tripsList.innerHTML = '<p style="color: #999; text-align: center;">No trips yet. Create your first trip!</p>';
+                return;
+            }
+
+            tripsList.innerHTML = trips.map(trip => {
+                const days = calculateDays(trip.startDate, trip.endDate);
+                return `
+                    <div class="trip-item">
+                        <div>
+                            <h3>${trip.destination}</h3>
+                            <p>📅 ${trip.startDate} to ${trip.endDate} (${days} days)</p>
+                            <p>💰 Budget: $${trip.budget}</p>
+                            <p>🏷️ Type: ${trip.travelType || 'Not specified'}</p>
+                            ${trip.activities ? `<p>🎯 Activities: ${trip.activities}</p>` : ''}
+                        </div>
+                        <div class="trip-actions">
+                            <button class="btn-small btn-edit" onclick="editTrip(${trip.id})">Edit</button>
+                            <button class="btn-small btn-delete" onclick="deleteTrip(${trip.id})">Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Calculate days between dates
+        function calculateDays(startDate, endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24));
+            return days;
+        }
+
+        // Delete trip
+        function deleteTrip(id) {
+            if (confirm('Are you sure you want to delete this trip?')) {
+                let trips = getTripsFromStorage();
+                trips = trips.filter(trip => trip.id !== id);
+                saveTripsToStorage(trips);
+                showMessage('Trip deleted successfully!', 'success');
+                loadTrips();
+            }
+        }
+
+        // Edit trip (placeholder for Phase 2)
+        function editTrip(id) {
+            alert('Edit feature coming in Phase 2! 🚀\nTrip ID: ' + id);
+        }
+
+        // Update statistics
+        function updateStats(trips) {
+            document.getElementById('tripCount').textContent = trips.length;
+
+            const destinations = new Set(trips.map(t => t.destination)).size;
+            document.getElementById('destinationCount').textContent = destinations;
+
+            const totalDays = trips.reduce((sum, trip) => sum + calculateDays(trip.startDate, trip.endDate), 0);
+            document.getElementById('daysCount').textContent = totalDays;
+        }
+
+        // Show message
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+
+            setTimeout(() => {
+                messageDiv.className = 'message';
+            }, 3000);
+        }
+
+        // Start the app
+        init();
+    </script>
+</body>
+
+</html>

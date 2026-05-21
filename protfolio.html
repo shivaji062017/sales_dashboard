@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Shivaji - Full Stack Developer Portfolio">
+    <title>Shivaji | Premium Portfolio</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #e2e8f0;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 10%;
+            position: sticky;
+            top: 0;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        nav a {
+            color: white;
+            margin-left: 20px;
+            text-decoration: none;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 50px;
+        }
+
+        .typing {
+            color: var(--primary);
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: var(--primary);
+            border: none;
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+        }
+
+        section {
+            padding: 80px 10%;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.02);
+        }
+
+        .project img {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>Shivaji</h2>
+        <nav>
+            <a href="#about">About</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Hi, I'm Shivaji 👋</h1>
+        <h2 class="typing" id="typing"></h2>
+        <button class="btn" onclick="scrollToSection()">View Work</button>
+    </section>
+
+    <section id="about">
+        <h2>About Me</h2>
+        <div class="card">
+            I build scalable web apps and AI-based systems with modern tech.
+        </div>
+    </section>
+
+    <section id="projects">
+        <h2>Projects</h2>
+        <div class="grid">
+
+            <div class="card project">
+                <img src="project1.jpg">
+                <h3>Portfolio</h3>
+                <p>Modern animated portfolio</p>
+                <button class="btn">Live</button>
+                <button class="btn">Code</button>
+            </div>
+
+            <div class="card project">
+                <img src="project2.jpg">
+                <h3>Telegram Bot</h3>
+                <p>24/7 running automation bot</p>
+                <button class="btn">Live</button>
+                <button class="btn">Code</button>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2>Contact</h2>
+        <form id="contactForm">
+            <input type="text" name="name" placeholder="Name" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <textarea name="message" placeholder="Message" required></textarea>
+            <button class="btn">Send</button>
+        </form>
+        <p id="msg"></p>
+    </section>
+
+    <footer>
+        © 2026 Shivaji | Premium Portfolio
+    </footer>
+
+    <script>
+
+        // Typing Effect
+        const roles = ["Full Stack Developer", "AI Developer", "Data Analyst"];
+        let i = 0, j = 0, current = "", isDeleting = false;
+
+        function type() {
+            const el = document.getElementById("typing");
+
+            if (i < roles.length) {
+                if (!isDeleting && j <= roles[i].length) {
+                    current = roles[i].substring(0, j++);
+                } else if (isDeleting && j >= 0) {
+                    current = roles[i].substring(0, j--);
+                }
+
+                el.innerHTML = current;
+
+                if (j == roles[i].length) { isDeleting = true; setTimeout(type, 1000); return; }
+                if (j == 0) { isDeleting = false; i++; }
+            }
+
+            setTimeout(type, isDeleting ? 50 : 100);
+        }
+
+        // Scroll
+        function scrollToSection() {
+            document.getElementById("projects").scrollIntoView({ behavior: "smooth" });
+        }
+
+        // Form
+        const form = document.getElementById("contactForm");
+        form.addEventListener("submit", async e => {
+            e.preventDefault();
+            document.getElementById("msg").innerText = "Sending...";
+
+            try {
+                await fetch("https://your-backend-url.com/send", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        name: form.name.value,
+                        email: form.email.value,
+                        message: form.message.value
+                    })
+                });
+
+                document.getElementById("msg").innerText = "Message Sent ✅";
+            } catch {
+                document.getElementById("msg").innerText = "Error ❌";
+            }
+        });
+
+        // Init
+        type();
+
+    </script>
+
+</body>
+
+</html>
